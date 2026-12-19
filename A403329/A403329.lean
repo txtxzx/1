@@ -138,7 +138,8 @@ theorem c_sum (n : Nat) : C (n+2) = 3 * C (n+1) + S n := by
 theorem c_rec (n : Nat) :
     C (n+3) + 2 * C (n+1) = 4 * C (n+2) := by
   have h := c_sum (n+1)
-  rw [S, show n+1+1 = n+2 from rfl] at h
+  rw [S] at h
+  simp only [Nat.add_assoc, Nat.reduceAdd] at h
   have := c_sum n
   omega
 
