@@ -138,7 +138,7 @@ theorem c_sum (n : Nat) : C (n+2) = 3 * C (n+1) + S n := by
 theorem c_rec (n : Nat) :
     C (n+3) + 2 * C (n+1) = 4 * C (n+2) := by
   have h := c_sum (n+1)
-  rw [S] at h
+  rw [S, show n+1+1 = n+2 from rfl] at h
   have := c_sum n
   omega
 
@@ -242,7 +242,7 @@ theorem at_two {b : Nat} {t : Row} (h : Distinct b t 2) (hb : 2 ≤ b) :
   have e := h.avoid 0 (by decide)
   have f := h.avoid 1 (by decide)
   have g := h.inj 0 1 (by decide) (by decide)
-  rw [step, E, E, first, base, Nat.mul_one]
+  rw [step, E, E, first, base, Nat.mul_one, Nat.zero_add]
   by_cases u : t 0 = 1
   · have v : 6 ≤ b * t 1 := by
       by_cases z : b = 2
@@ -299,7 +299,7 @@ theorem triple {b : Nat} {t : Row} (h : Distinct b t 3) (hb : 2 ≤ b)
   have eq : P b t (n+3) = t 0 * P b t (n+2) + b * t 1 * P b t (n+1)
       + b * b * E b t (P b t) n 2 := by
     rw [step b t (n+2), E, E, Nat.mul_add b, ← Nat.mul_assoc, ← Nat.mul_assoc b b,
-      Nat.add_assoc]
+      ← Nat.add_assoc (t 0 * P b t (n+2))]
   have w := Nat.mul_le_mul_left (b*b) extra
   rw [Nat.mul_add (b*b), ← Nat.mul_assoc (b*b)] at w
   have z := Nat.mul_le_mul_right e (Nat.mul_le_mul hb hb)
@@ -326,6 +326,7 @@ theorem at_three {b : Nat} {t : Row} (h : Distinct b t 3) (hb : 2 ≤ b) :
   have y := at_two (h.shrink (by decide)) hb
   have z := base b t
   have cases3 := triple h hb 0 0 (head_bound b t (P b t) 0 2)
+  simp only [Nat.zero_add] at cases3
   omega
 
 theorem at_four {b : Nat} {t : Row} (h : Distinct b t 4) (hb : 2 ≤ b) :
@@ -337,6 +338,7 @@ theorem at_four {b : Nat} {t : Row} (h : Distinct b t 4) (hb : 2 ≤ b) :
     rw [E, E, base, Nat.mul_one]
     exact Nat.add_le_add (Nat.le_refl _) (Nat.mul_le_mul h.pos (h.entry 3 (by decide)))
   have cases4 := triple (h.shrink (by decide)) hb 1 1 extra
+  simp only [Nat.reduceAdd] at cases4
   omega
 
 theorem nonunit_lower {b : Nat} {t : Row} (hb : 2 ≤ b) (n : Nat)
@@ -356,6 +358,7 @@ theorem nonunit_lower {b : Nat} {t : Row} (hb : 2 ≤ b) (n : Nat)
       have f := c_rec (m+2)
       have bound := triple (h.shrink (by omega)) hb (m+2) 0
         (head_bound b t (P b t) (m+2) 2)
+      simp only [Nat.add_assoc, Nat.reduceAdd] at y z d f bound ⊢
       omega
 
 /-- The sorted witness is optimal even if the labels need only be
