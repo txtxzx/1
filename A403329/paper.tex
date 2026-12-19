@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{RGB}{25,53,76}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Extremal matrix theory}
+\fancyhead[R]{\small\color{ink}OEIS A403329}
+\fancyfoot[L]{\footnotesize Research note \quad / \quad 19 December 2026}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par\smallskip}
+\begin{document}
+{\huge\bfseries\color{ink} Minimum permanents of\\[3pt] Hessenberg--Toeplitz matrices\par}
+\medskip
+{\large A proof of the recurrence conjectured for A403329\par}
+\medskip
+\textbf{Abstract.}
+We minimize the permanent of an upper Hessenberg--Toeplitz matrix
+whose nonzero diagonals carry distinct positive integers. From order two
+onward, the minimum is attained by placing $1$ on the subdiagonal
+and $2,3,\ldots,n+1$ along the first row. This proves the recurrence
+proposed by Fatih Sik for Stefano Spezia's sequence A403329
+\cite{oeis,sik}. The proof uses a comparison of weighted sums for
+subdiagonal one and a three-term lower bound for every larger subdiagonal.
+
+\sect{1. The extremal problem}
+Write $H_n(b,t)$ for the matrix of order $n$ with subdiagonal $b$,
+first row $t_0,\ldots,t_{n-1}$, constant entries along each diagonal
+and zeros below the subdiagonal. For example,
+\[
+ H_4(b,t)=
+ \begin{pmatrix}
+ t_0&t_1&t_2&t_3\\
+ b&t_0&t_1&t_2\\
+ 0&b&t_0&t_1\\
+ 0&0&b&t_0
+ \end{pmatrix},
+ \qquad
+ \per H_n=\sum_{\sigma\in S_n}\prod_{i=1}^n (H_n)_{i,\sigma(i)} .
+\]
+Let $a_n$ be the minimum when the labels $(b,t_0,\ldots,t_{n-1})$
+are a permutation of $1,\ldots,n+1$. We take the empty permanent to be
+one. Define $C_n=\per H_n(1,t^*)$, where $t^*_j=j+2$.
+
+\begin{theorem}\label{thm}
+For every $n\ge2$ and all distinct positive integers $b,t_0,\ldots,t_{n-1}$,
+\[
+ \per H_n(b,t)\ge C_n.
+\]
+Consequently $a_n=C_n$ for $n\ge2$, and for $n\ge3$ only the stated choice of labels attains the minimum. We have
+$a_0=a_1=1$, $a_2=7$, $a_3=24$, and
+\[
+ \boxed{\;a_n=4a_{n-1}-2a_{n-2}\qquad(n\ge4).\;}
+\]
+\end{theorem}
+The absence of an upper bound on the labels in the inequality matters.
+Every shorter leading block still has distinct positive labels, even
+though its labels need not be the first few integers. Thus induction
+applies to those blocks without any relabeling.
+
+The order-one exception is genuine. Here $b$ is unused, and $t_0=1$
+gives the minimum, whereas $C_1=2$. Starting the recurrence for $a_n$
+at $n=3$ would give $26$ in place of $24$.
+\newpage
+\sect{2. Expanding the permanent}
+Fix the labels and write $P_m=\per H_m(b,t)$ for the leading block
+of order $m$, with $P_0=1$. The expansion used in the computational
+search \cite{sik} is
+\begin{equation}\label{eq:exp}
+ P_m=\sum_{j=0}^{m-1}t_j b^j P_{m-1-j}\qquad (m\ge1).
+\end{equation}
+Indeed, if the first row chooses column $j+1$, then the first $j$
+columns force rows $2,\ldots,j+1$ to use their subdiagonal entries
+in succession. The remaining rows and columns form a copy of
+$H_{m-1-j}(b,t)$. The permanent carries no alternating signs.
+
+For the candidate, $C_0=1$, $C_1=2$, $C_2=7$, $C_3=24$, $C_4=82$.
+Subtracting the expansion of $C_{m-1}$ from that of $C_m$ gives
+\[
+ C_m=3C_{m-1}+\sum_{i=0}^{m-2}C_i\qquad(m\ge2).
+\]
+Subtracting this identity at two successive indices yields
+\begin{equation}\label{eq:c}
+ C_m=4C_{m-1}-2C_{m-2}\qquad(m\ge3).
+\end{equation}
+It remains to rule out a smaller permanent.
+
+\sect{3. When the subdiagonal is one}
+We prove $P_m\ge C_m$ by strong induction, starting at $m=0$.
+By \eqref{eq:exp}, positivity and the induction hypothesis,
+\[
+ P_m\ge\sum_{j=0}^{m-1}t_j C_{m-1-j}.
+\]
+If $t_j=j+2$ throughout this sum, the right side is $C_m$.
+Otherwise let $k$ be the first index at which $t_k\ne k+2$.
+The labels $1,\ldots,k+1$ have already been used, including $b=1$.
+Thus $t_k\ge k+3$ and $t_j\ge k+2$ for every $j>k$.
+
+Put $r=m-1-k$. At $k$ we gain at least $C_r$ compared with the
+candidate. At $k+i$ we lose at most $iC_{r-i}$. When $r=0$ there
+is no loss. When $r\ge1$ the total possible loss satisfies
+\[
+ \sum_{i=1}^{r} i C_{r-i}
+ <
+ \sum_{i=1}^{r}(i+1) C_{r-i}=C_r,
+\]
+where the last equality is \eqref{eq:exp} for the candidate.
+This proves the induction step. In particular, any first departure
+from the prescribed row strictly increases the permanent for $b=1$.
+\newpage
+\sect{4. When the subdiagonal is at least two}
+The order-two permanent is $P_2=t_0^2+bt_1$. If $t_0=1$,
+then $b,t_1$ are distinct integers at least two, so $bt_1\ge6$.
+If $t_0=2$, then $b\ge3$. If $t_0\ge3$, its square alone exceeds
+seven. Thus $P_2\ge7$.
+
+For $m\ge3$, the first three weights in \eqref{eq:exp} are
+$(t_0,bt_1,b^2t_2)$. The following lower bounds hold componentwise.
+\[
+\begin{array}{c|ccc|l}
+ & t_0 & bt_1 & b^2t_2 & \text{Reason}\\ \hline
+ t_0=1 &1&6&12& b,t_1,t_2\ge2\text{ are distinct}\\
+ t_0=2 &2&3&9& b\ge3\\
+ t_0\ge3 &3&2&4& b\ge2
+\end{array}
+\]
+For instance, in the first row either $b=2$ and $t_2\ge3$, or
+$b\ge3$ and $t_2\ge2$. Each row $(u,v,w)$ gives
+\begin{equation}\label{eq:three}
+ P_m\ge uP_{m-1}+vP_{m-2}+wP_{m-3}.
+\end{equation}
+For $m=3$, substituting $(P_2,P_1,P_0)\ge(7,1,1)$ gives, respectively,
+$25,26,27$, all greater than $C_3=24$. For $m=4$ we can also keep
+the fourth term $b^3t_3\ge8$. Using $(P_3,P_2,P_1)\ge(24,7,1)$,
+we obtain $86,86,98$, all greater than $C_4=82$.
+
+Now take $m\ge5$ and assume the bound for every order from $2$ to
+$m-1$. Put $X=C_{m-3}$, $Y=C_{m-2}$, $Z=C_{m-1}$.
+By \eqref{eq:c}, we have $Z=4Y-2X$, $C_m=4Z-2Y$ and
+$Y\le4X$. In particular, $X>0$. Substituting the induction bounds
+in \eqref{eq:three} gives the following three possible margins:
+\[
+\begin{array}{rclcl}
+ Z+6Y+12X-C_m &=&18X-4Y &\ge&2X,\\
+ 2Z+3Y+9X-C_m &=&13X-3Y &\ge& X,\\
+ 3Z+2Y+4X-C_m &=&6X &>&0 .
+\end{array}
+\]
+Hence $P_m>C_m$ for every $m\ge3$ with $b\ge2$. Together with
+Section 3 this proves Theorem~\ref{thm}. It also shows that the
+minimizing matrix is unique for every $n\ge3$.\hfill$\square$
+
+At order two uniqueness fails: both $(b,t_0,t_1)=(1,2,3)$ and
+$(2,1,3)$ give $7$.
+\newpage
+\sect{5. Consequences and verification}
+As a numerical illustration, the recurrence gives
+$a_5=4\cdot82-2\cdot24=280$. The same argument gives the value at
+every order without enumerating permutations. For $n\ge2$, solving
+the linear recurrence yields
+\[
+ a_n=\frac{(2+\sqrt2)^{n+1}-(2-\sqrt2)^{n+1}}{4\sqrt2}.
+\]
+Indeed, both bases satisfy $x^2-4x+2=0$ and the expression gives $7$
+and $24$ at orders two and three. In particular, the generating
+function of the actual minima, including orders zero and one, is
+\[
+ \sum_{n\ge0} a_n z^n
+  =\frac{1-3z+5z^2-2z^3}{1-4z+2z^2}.
+\]
+Multiplication by the denominator gives the four displayed numerator
+coefficients directly, with all higher coefficients zero by the theorem.
+
+\sect{Scope of the formal proof}
+The accompanying file \texttt{A403329.lean} uses Lean 4.28.0 and its
+core library. It defines the permanent recursively by expansion along
+the first column, deleting a row and a column at every step.
+The declaration \texttt{row\_expansion} derives the nested sum in
+\eqref{eq:exp} from that definition.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Lean declaration & Mathematical content\\
+\hline
+\texttt{extremal} & Lower bound for distinct positive labels\\
+\texttt{rigidity} & Equality forces the stated labels for $n\ge3$\\
+\texttt{is\_minimum} & Attainment and lower bound at every order\\
+\texttt{conjecture} & Recurrence for any three consecutive minima\\
+\hline
+\end{tabular}
+\end{center}
+
+The formal proof covers the optimization and recurrence. The closed
+form and generating function above are elementary corollaries given
+here on paper. The result concerns minima of permanents only.
+
+\sect{Provenance}
+This AI-assisted research note and its Lean formalization were prepared
+with OpenAI ChatGPT at the repository owner's request. The statement
+is taken from revision 22 of A403329. No claim of priority or external
+peer review is made.
+
+\begin{thebibliography}{9}
+\bibitem{oeis}
+S. Spezia, \href{https://oeis.org/A403329}{OEIS A403329}, 7 December 2026.
+Recurrence proposed by F. Sik, 10 December 2026.
+\href{https://github.com/oeis/oeisdata/blob/894645449351b10eb339283302d1c8a6c9609f47/seq/A403/A403329.seq}{Archived data, revision 22}.
+\bibitem{sik}
+F. Sik,
+\href{https://github.com/FatihSik/oeis/tree/main/A403325-hessenberg-toeplitz}{Extremal Hessenberg--Toeplitz matrices},
+computational notes and code for A403325, A403326, A403328 and A403329,
+December 2026.
+\end{thebibliography}
+\end{document}
