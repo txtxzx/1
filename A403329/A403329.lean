@@ -151,14 +151,13 @@ theorem c_four : C 4 = 82 := by decide
    remaining discrepancy, even if the later entries arrive out of order. -/
 
 theorem gap (t : Row) (n k j : Nat)
-    (h : ∀ i, k ≤ i → i ≤ k+n → k ≤ t i + j) :
-    E 1 ascRow C n k ≤ E 1 t C n k + E 1 ascRow C n j := by
+    (h : ∀ i, k ≤ i → i ≤ k+n → k < t i + j) :
+    E 1 ascRow C n k < E 1 t C n k + E 1 ascRow C n j := by
   induction n generalizing k j with
   | zero =>
     have u := h k (by omega) (by omega)
-    have v : ascRow k ≤ t k + ascRow j := by unfold ascRow; omega
-    simp only [E, ← Nat.add_mul]
-    exact Nat.mul_le_mul_right _ v
+    simp only [E, ascRow, show C 0 = 1 from rfl, Nat.mul_one]
+    omega
   | succ n ih =>
     have u := h k (by omega) (by omega)
     have v : ascRow k ≤ t k + ascRow j := by unfold ascRow; omega
@@ -192,6 +191,45 @@ theorem ordered (t : Row) (n k : Nat)
         exact diff i j (by omega) hij (by omega))
       rw [show t k = ascRow k from eq]
       exact Nat.add_le_add (Nat.le_refl _) tail
+    · have tail := gap t n (k+1) 0 (by
+        intro i hi hn
+        have := lo i (by omega) (by omega)
+        omega)
+      rw [← c_step n] at tail
+      have v : ascRow k + 1 ≤ t k := by unfold ascRow; omega
+      have w := Nat.mul_le_mul_right (C (n+1)) v
+      rw [Nat.add_mul (ascRow k), Nat.one_mul] at w
+      omega
+
+/-- If the comparison is an equality then every label matches. -/
+theorem ordered_eq (t : Row) (n k : Nat)
+    (lo : ∀ i, k ≤ i → i ≤ k+n → k+2 ≤ t i)
+    (diff : ∀ i j, k ≤ i → i < j → j ≤ k+n → t i ≠ t j)
+    (same : E 1 t C n k ≤ E 1 ascRow C n k) :
+    ∀ i, k ≤ i → i ≤ k+n → t i = i+2 := by
+  induction n generalizing k with
+  | zero =>
+    intro i hi htop
+    have h := lo k (by omega) (by omega)
+    simp only [E, ascRow, show C 0 = 1 from rfl, Nat.mul_one] at same
+    rw [show i = k by omega]
+    omega
+  | succ n ih =>
+    have h := lo k (by omega) (by omega)
+    simp only [E, Nat.one_mul] at same
+    by_cases eq : t k = k+2
+    · rw [show t k = ascRow k from eq] at same
+      intro i hi htop
+      by_cases w : i = k
+      · subst i; exact eq
+      · refine ih (k+1) ?_ ?_ ?_ i (by omega) (by omega)
+        · intro j hj hn
+          have hl := lo j (by omega) (by omega)
+          have hd := diff k j (by omega) (by omega) (by omega)
+          omega
+        · intro j l hj hjl hl
+          exact diff j l (by omega) hjl (by omega)
+        · omega
     · have tail := gap t n (k+1) 0 (by
         intro i hi hn
         have := lo i (by omega) (by omega)
@@ -322,7 +360,7 @@ theorem triple {b : Nat} {t : Row} (h : Distinct b t 3) (hb : 2 ≤ b)
     omega
 
 theorem at_three {b : Nat} {t : Row} (h : Distinct b t 3) (hb : 2 ≤ b) :
-    24 ≤ P b t 3 := by
+    25 ≤ P b t 3 := by
   have x : 1 ≤ P b t 1 := by rw [first]; exact h.entry 0 (by decide)
   have y := at_two (h.shrink (by decide)) hb
   have z := base b t
@@ -331,7 +369,7 @@ theorem at_three {b : Nat} {t : Row} (h : Distinct b t 3) (hb : 2 ≤ b) :
   omega
 
 theorem at_four {b : Nat} {t : Row} (h : Distinct b t 4) (hb : 2 ≤ b) :
-    82 ≤ P b t 4 := by
+    83 ≤ P b t 4 := by
   have x : 1 ≤ P b t 1 := by rw [first]; exact h.entry 0 (by decide)
   have y := at_two (h.shrink (by decide)) hb
   have z := at_three (h.shrink (by decide)) hb
@@ -342,8 +380,16 @@ theorem at_four {b : Nat} {t : Row} (h : Distinct b t 4) (hb : 2 ≤ b) :
   simp only [Nat.reduceAdd] at cases4
   omega
 
+theorem c_pos (n : Nat) : 1 ≤ C (n+2) := by
+  induction n with
+  | zero => rw [c_two]; decide
+  | succ n ih =>
+    have q := c_sum (n+1)
+    simp only [Nat.add_assoc, Nat.reduceAdd] at q ⊢
+    omega
+
 theorem nonunit_lower {b : Nat} {t : Row} (hb : 2 ≤ b) (n : Nat)
-    (h : Distinct b t (n+2)) : C (n+2) ≤ P b t (n+2) := by
+    (h : Distinct b t (n+2)) : C (n+2) + (if n = 0 then 0 else 1) ≤ P b t (n+2) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     match n with
@@ -354,6 +400,8 @@ theorem nonunit_lower {b : Nat} {t : Row} (hb : 2 ≤ b) (n : Nat)
       have x := ih m (by omega) (h.shrink (by omega))
       have y := ih (m+1) (by omega) (h.shrink (by omega))
       have z := ih (m+2) (by omega) (h.shrink (by omega))
+      rw [if_neg (by omega : m+3 ≠ 0)]
+      have pos := c_pos m
       have a := c_rec m
       have d := c_rec (m+1)
       have f := c_rec (m+2)
@@ -370,7 +418,31 @@ theorem extremal (n b : Nat) (t : Row) (h : Distinct b t (n+2)) :
   · subst b
     exact unit_lower t (n+2) h
   · have := h.pos
-    exact nonunit_lower (by omega) n h
+    exact Nat.le_trans (Nat.le_add_right _ _) (nonunit_lower (by omega) n h)
+
+/-- From order three onward all the displayed labels are forced. -/
+theorem rigidity (n b : Nat) (t : Row) (h : Distinct b t (n+3))
+    (eq : P b t (n+3) = C (n+3)) :
+    b = 1 ∧ ∀ i, i < n+3 → t i = i+2 := by
+  by_cases e : b = 1
+  · subst b
+    refine ⟨rfl, ?_⟩
+    have lower := monoE t (P 1 t) (n+2) 0
+      (fun i hi => unit_lower t i (h.shrink (by omega)))
+    rw [← step, eq, c_step (n+2)] at lower
+    intro i hi
+    refine ordered_eq t (n+2) 0 ?_ ?_ lower i (by omega) (by omega)
+    · intro j _ hj
+      have u := h.entry j (by omega)
+      have v := h.avoid j (by omega)
+      omega
+    · intro j l _ hjl hl
+      exact h.inj j l hjl (by omega)
+  · have u := h.pos
+    have v := nonunit_lower (by omega) (n+1) h
+    rw [if_neg (by omega : n+1 ≠ 0)] at v
+    simp only [Nat.add_assoc, Nat.reduceAdd] at v
+    omega
 
 /-- A direct minimum specification, with attainment and universal bound. -/
 def IsMinimum (n v : Nat) : Prop :=
@@ -438,4 +510,5 @@ theorem conjecture (n x y z : Nat)
 end A403329
 
 #print axioms A403329.is_minimum
+#print axioms A403329.rigidity
 #print axioms A403329.conjecture
