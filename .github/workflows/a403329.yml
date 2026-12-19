@@ -1,6 +1,7 @@
 name: Check A403329
 on:
   push:
+    branches: [main]
     paths:
       - 'A403329/*.lean'
       - 'A403329/lean-toolchain'
@@ -18,9 +19,12 @@ jobs:
       - name: Check the proof and report its axioms
         working-directory: A403329
         run: |
-          set -eu
+          set -euo pipefail
           curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.28.0/lean-4.28.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
           export PATH="$RUNNER_TEMP/lean-4.28.0-linux/bin:$PATH"
           lean --version
-          lean -DwarningAsError=true A403329.lean
+          lean -DwarningAsError=true A403329.lean | tee "$RUNNER_TEMP/axioms.log"
+          for theorem in is_minimum rigidity conjecture; do
+            grep -Fqx "'A403329.$theorem' depends on axioms: [propext, Quot.sound]" "$RUNNER_TEMP/axioms.log"
+          done
